@@ -12,12 +12,8 @@
       system = "x86_64-linux";
 
       modules = [
+        nix-core.nixosModules.default
         nix-core.nixosModules.ai
-        nix-core.nixosModules.tailscale
-        nix-core.nixosModules.prometheus-exporters
-        nix-core.nixosModules.beszel-agent-native
-        nix-core.nixosModules.common
-        nix-core.nixosModules.docker
         ./configuration.nix
       ];
     };

@@ -1,0 +1,42 @@
+services:
+  webdav:
+    image: ghcr.io/vaggeliskls/webdav-server:2.4.0
+    volumes:
+      - /var/lib/webdav-server:/var/lib/dav/data
+    networks:
+      - traefik
+    environment:
+      SERVER_NAME: webdav.apps.husovich.com
+      FOLDER_PERMISSIONS: "/notes:calebh:rw"
+      AUTO_CREATE_FOLDERS: "true"
+      BASIC_AUTH_ENABLED: "true"
+      BASIC_USERS: ${BASIC_USERS}
+    labels:
+      - "traefik.enable=true"
+      # HTTP redirect to HTTPS
+      - "traefik.http.routers.webdav-http.rule=Host(`webdav.apps.husovich.com`)"
+      - "traefik.http.routers.webdav-http.entrypoints=http"
+      - "traefik.http.routers.webdav-http.service=webdav"
+      - "traefik.http.routers.webdav-http.middlewares=redirect-https"
+      - "traefik.http.middlewares.redirect-https.redirectScheme.scheme=https"
+      - "traefik.http.middlewares.redirect-https.redirectScheme.permanent=true"
+      # HTTPS
+      - "traefik.http.routers.webdav-https.rule=Host(`webdav.apps.husovich.com`)"
+      - "traefik.http.routers.webdav-https.entrypoints=https"
+      - "traefik.http.routers.webdav-https.service=webdav"
+      - "traefik.http.routers.webdav-https.tls=true"
+      - "traefik.http.routers.webdav-https.tls.certresolver=myresolver"
+      # Load Balancer
+      - "traefik.http.services.webdav.loadbalancer.server.port=8080"
+      # --- Rate limiting + connection cap (per client IP) ------------------
+      - "traefik.http.middlewares.webdav-ratelimit.ratelimit.average=20"
+      - "traefik.http.middlewares.webdav-ratelimit.ratelimit.burst=40"
+      - "traefik.http.middlewares.webdav-ratelimit.ratelimit.period=1s"
+      - "traefik.http.middlewares.webdav-inflight.inflightreq.amount=50"
+      - "traefik.http.middlewares.webdav-notes-slash.replacepathregex.regex=^/notes$$"
+      - "traefik.http.middlewares.webdav-notes-slash.replacepathregex.replacement=/notes/"
+      - "traefik.http.routers.webdav-https.middlewares=webdav-ratelimit,webdav-inflight,webdav-notes-slash"
+
+networks:
+  traefik:
+    external: true

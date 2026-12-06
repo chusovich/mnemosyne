@@ -4,6 +4,7 @@ result-*
 
 # Secrets
 secrets/
+webdav/.env
 
 # Editor / OS
 *.swp

@@ -35,6 +35,7 @@ services:
     environment:
       FRONT_URL: https://kitchenowl.apps.husovich.com
       JWT_SECRET_KEY_FILE: /run/secrets/jwt-secret
+      KITCHENOWL_MCP_ENABLED: "true"
     secrets:
       - jwt-secret
     volumes:

@@ -1,0 +1,35 @@
+services:
+  memos:
+    image: neosmemo/memos:26.11.3
+    container_name: memos
+    restart: unless-stopped
+    environment:
+      MEMOS_DRIVER: sqlite
+      MEMOS_PORT: "5230"
+      MEMOS_INSTANCE_URL: "https://memos.apps.husovich.com"
+    volumes:
+      - /var/lib/containers/memos:/var/opt/memos
+    networks:
+      traefik:
+    labels:
+      traefik.enable: true
+      traefik.docker.network: traefik
+      # HTTP
+      traefik.http.routers.memos-http.rule: Host(`memos.apps.husovich.com`)
+      traefik.http.routers.memos-http.entrypoints: http
+      traefik.http.routers.memos-http.service: memos
+      traefik.http.routers.memos-http.middlewares: redirect-https
+      # HTTP Redirect
+      traefik.http.middlewares.redirect-https.redirectScheme.scheme: https
+      traefik.http.middlewares.redirect-https.redirectScheme.permanent: true
+      # HTTPS
+      traefik.http.routers.memos-https.rule: Host(`memos.apps.husovich.com`)
+      traefik.http.routers.memos-https.entrypoints: https
+      traefik.http.routers.memos-https.service: memos
+      traefik.http.routers.memos-https.tls: true
+      traefik.http.routers.memos-https.tls.certresolver: myresolver
+      # Load Balancer
+      traefik.http.services.memos.loadbalancer.server.port: 5230
+networks:
+  traefik:
+    external: true

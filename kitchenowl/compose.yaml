@@ -1,6 +1,6 @@
 services:
   front:
-    image: tombursch/kitchenowl-web:v0.8.1
+    image: tombursch/kitchenowl-web:v0.9.1
     container_name: kitchenowl-web
     restart: unless-stopped
     depends_on:
@@ -29,7 +29,7 @@ services:
       traefik.http.services.kitchenowl.loadbalancer.server.port: 80
 
   back:
-    image: tombursch/kitchenowl-backend:v0.8.1
+    image: tombursch/kitchenowl-backend:v0.9.1
     container_name: kitchenowl-back
     restart: unless-stopped
     environment:
